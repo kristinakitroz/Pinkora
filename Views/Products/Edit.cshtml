@@ -1,0 +1,128 @@
+﻿@model Pinkora.Models.Product
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Product</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="ProductId" />
+
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Price" class="control-label"></label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="StockQty" class="control-label"></label>
+                <input asp-for="StockQty" class="form-control" />
+                <span asp-validation-for="StockQty" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check mt-2">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsActive" />
+                    @Html.DisplayNameFor(model => model.IsActive)
+                </label>
+            </div>
+
+            <div class="form-group mt-2">
+                <label asp-for="CategoryId" class="control-label"></label>
+                <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-2">
+                <label asp-for="BrandId" class="control-label"></label>
+                <select asp-for="BrandId" class="form-control" asp-items="ViewBag.BrandId"></select>
+                <span asp-validation-for="BrandId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-3">
+                <label><strong>Add images</strong></label>
+                <input type="file" name="files" multiple class="form-control" />
+                <small class="text-muted">You can upload multiple images.</small>
+            </div>
+
+            <!--  PDF Upload -->
+            <div class="form-group mt-3">
+                <label><strong>Upload product document (PDF)</strong></label>
+                <input type="file" name="pdfFile" class="form-control" accept="application/pdf,.pdf" />
+
+                @if (!string.IsNullOrWhiteSpace(Model?.DocumentPath))
+                {
+                    <small class="text-muted d-block mt-1">
+                        Current PDF:
+                        <a href="@Model.DocumentPath" target="_blank" rel="noopener">Open</a>
+                    </small>
+                }
+                else
+                {
+                    <small class="text-muted d-block mt-1">No PDF uploaded.</small>
+                }
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary ms-2">Back</a>
+            </div>
+        </form>
+
+        <hr class="mt-4" />
+
+        <h5>Current images</h5>
+
+        @if (Model?.Images != null && Model.Images.Any())
+        {
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var img in Model.Images)
+                {
+                    <div style="text-align:center;">
+                        <img src="@img.ImagePath" style="height:100px; width:auto; border-radius:10px;" />
+
+                        <form asp-action="DeleteImage" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@img.ProductImageId" />
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger-soft"
+                                    onclick="return confirm('Delete this image?');">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p><i>No images uploaded.</i></p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

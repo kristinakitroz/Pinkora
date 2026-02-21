@@ -1,0 +1,77 @@
+﻿@model Pinkora.Models.Order
+@using Pinkora.Models
+
+@{
+    ViewData["Title"] = "Order Details (Admin)";
+    decimal total = 0;
+}
+
+<h2>Order Details</h2>
+
+<p><b>Order #:</b> @Model.OrderId</p>
+<p><b>Date:</b> @Model.CreatedAt</p>
+
+
+<form asp-action="UpdateStatus" method="post" class="d-flex gap-2 align-items-center mb-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.OrderId" />
+
+    <label class="me-2"><b>Status:</b></label>
+
+    <select name="status" class="form-control" style="max-width:220px;">
+        @foreach (var s in Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>())
+        {
+            <option value="@s" selected="@(s == Model.Status)">@s</option>
+        }
+    </select>
+
+    <button class="btn btn-primary">Save</button>
+</form>
+
+<p><b>Name:</b> @Model.FirstName @Model.LastName</p>
+
+<p><b>Payment:</b> @Model.PaymentMethod</p>
+<p><b>Address:</b> @Model.ShippingAddress</p>
+<p><b>Phone:</b> @Model.Phone</p>
+
+<hr />
+
+<h4>Items</h4>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            var lineTotal = item.UnitPrice * item.Quantity;
+            total += lineTotal;
+
+            var img = item.Product?.Images?.FirstOrDefault()?.ImagePath; 
+
+            <tr>
+                <td style="width:80px;">
+                    @if (!string.IsNullOrEmpty(img))
+                    {
+                        <img src="@img" style="height:50px; width:auto; border-radius:8px;" />
+                    }
+                </td>
+                <td>@item.Product?.Name</td>
+                <td>@item.UnitPrice</td>
+                <td>@item.Quantity</td>
+                <td>@lineTotal</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>Grand Total: @total</h4>
+
+<a asp-action="Index" class="btn btn-secondary">Back</a>

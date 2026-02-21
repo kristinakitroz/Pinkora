@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Pinkora.Models.Brand>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-pink">Create New</a>
+    </p>
+}
+
+<form asp-action="Index" method="get" class="mb-3">
+    <input type="text" name="searchString" value="@ViewBag.SearchString"
+           class="form-control" style="width:250px; display:inline-block;"
+           placeholder="Search brands..." />
+    <button class="btn btn-primary ms-2" type="submit">Search</button>
+    <a asp-action="Index" class="btn btn-secondary ms-1">Reset</a>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>@Html.DisplayNameFor(model => model.Country)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(item.WebsiteUrl))
+                    {
+                        <a href="@item.WebsiteUrl"
+                           target="_blank"
+                           rel="noopener"
+                           class="text-decoration-none fw-semibold">
+                            @item.Name
+                        </a>
+                    }
+                    else
+                    {
+                        @item.Name
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Country)
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.BrandId">Details</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <span> | </span>
+                        <a asp-action="Edit" asp-route-id="@item.BrandId">Edit</a>
+                        <span> | </span>
+                        <a asp-action="Delete" asp-route-id="@item.BrandId">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

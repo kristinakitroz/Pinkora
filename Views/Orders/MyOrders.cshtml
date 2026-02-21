@@ -1,0 +1,38 @@
+﻿@model IEnumerable<Pinkora.Models.Order>
+
+<h2>My Orders</h2>
+
+@if (!Model.Any())
+{
+    <p>No orders yet.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@o.OrderId</td>
+                    <td>@o.CreatedAt.ToLocalTime()</td>
+                    <td>@o.Status</td>
+                    <td>@o.PaymentMethod</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@o.OrderId" class="btn btn-pink btn-sm">
+                            Details
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

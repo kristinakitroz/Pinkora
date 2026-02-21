@@ -1,0 +1,56 @@
+﻿@model IEnumerable<Pinkora.Models.Order>
+@using Pinkora.Models
+
+@{
+    ViewData["Title"] = "Orders";
+    OrderStatus? selected = ViewBag.SelectedStatus as OrderStatus?;
+}
+
+<h2>Orders</h2>
+
+<form method="get" class="mb-3">
+    <select name="status" class="form-control" style="max-width:250px; display:inline-block;">
+        <option value="" selected="@(ViewBag.SelectedStatus == null)">All</option>
+
+        @foreach (var s in Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>())
+        {
+            <option value="@s" selected="@(ViewBag.SelectedStatus != null && (OrderStatus)ViewBag.SelectedStatus == s)">
+                @s
+            </option>
+        }
+    </select>
+
+    <button type="submit" class="btn btn-primary ms-2">Filter</button>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>OrderId</th>
+            <th>UserId</th>
+            <th>Created</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            var total = o.Items?.Sum(i => i.UnitPrice * i.Quantity) ?? 0;
+
+            <tr>
+                <td>@o.OrderId</td>
+                <td>@o.UserId</td>
+                <td>@o.CreatedAt</td>
+                <td>@o.Status</td>
+                <td>@total</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@o.OrderId" class="btn btn-pink btn-sm">
+                        Details
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

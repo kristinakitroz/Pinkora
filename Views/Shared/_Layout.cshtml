@@ -1,0 +1,178 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Pinkora</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Pinkora.styles.css" asp-append-version="true" />
+</head>
+
+@{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+        // Home page only
+        var isHome = controller == "Home" && action == "Index";
+
+        // Body class (home nema background, site dr imaat)
+        var bodyClass = isHome ? "d-flex flex-column min-vh-100" : "d-flex flex-column min-vh-100 pink-background";
+}
+
+<body class="@bodyClass">
+
+    <!-- NAVBAR -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4">
+            <div class="container">
+
+                <!-- Brand -->
+                <a class="navbar-brand fw-bold fs-4 text-dark"
+                   asp-controller="Home" asp-action="Index">
+                    Pinkora
+                </a>
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-between"
+                     id="mainNavbar">
+
+                    <!-- Left Links -->
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index">Home</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Products"
+                               asp-action="Index">Products</a>
+                        </li>
+
+                        @* (Admin + Customer) *@
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Categories"
+                                   asp-action="Index">
+                                    Categories
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Brands"
+                                   asp-action="Index">
+                                    Brands
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="AdminOrders"
+                                   asp-action="Index">
+                                    Admin Orders
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Customer"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Cart"
+                                   asp-action="Index">Cart</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Orders"
+                                   asp-action="MyOrders">My Orders</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Right Side -->
+                    <ul class="navbar-nav align-items-center">
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            var email = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity.Name ?? "";
+                            var username = email.Contains("@") ? email.Split('@')[0] : email;
+
+                            <li class="nav-item me-2">
+                                <span class="nav-link text-muted">
+                                    Hello, @username
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form asp-area="Identity"
+                                      asp-page="/Account/Logout"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn navbar-btn btn-sm">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item me-2">
+                                <a class="btn navbar-btn btn-sm"
+                                   asp-area="Identity"
+                                   asp-page="/Account/Login">
+                                    Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="btn navbar-btn btn-sm"
+                                   asp-area="Identity"
+                                   asp-page="/Account/Register">
+                                    Register
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="container mt-4 flex-fill">
+        <main role="main" class="pb-3 @(isHome ? "" : "content-card")">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-top text-center text-muted py-3 mt-auto">
+        <div class="container">
+            &copy; 2026 Pinkora • Beauty Industry
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

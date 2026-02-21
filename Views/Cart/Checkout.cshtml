@@ -1,0 +1,39 @@
+﻿@model Pinkora.ViewModels.CheckoutVM
+
+<h2>Checkout</h2>
+
+<form asp-action="Checkout" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-floating mb-3">
+        <input asp-for="FirstName" class="form-control" />
+        <label asp-for="FirstName">First Name</label>
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="LastName" class="form-control" />
+        <label asp-for="LastName">Last Name</label>
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Shipping Address</label>
+        <input class="form-control" asp-for="ShippingAddress" />
+    </div>
+
+    <div class="form-group mt-2">
+        <label>Phone</label>
+        <input class="form-control" asp-for="Phone" />
+    </div>
+
+    <div class="form-group mt-2">
+        <label>Payment Method</label>
+        <select class="form-control" asp-for="PaymentMethod">
+            <option>Cash</option>
+            <option>Card</option>
+        </select>
+    </div>
+
+    <button class="btn btn-primary mt-3" type="submit">Place Order</button>
+</form>
